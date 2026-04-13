@@ -188,7 +188,9 @@ def main():
                                     "ImageConfiguration": {
                                         "Port": "8000",
                                         "RuntimeEnvironmentVariables": {
-                                            "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", ""),
+                                            "OPENROUTER_API_KEY": os.environ.get(
+                                                "OPENROUTER_API_KEY", ""
+                                            ),
                                             "ALEX_API_KEY": os.environ.get("ALEX_API_KEY", ""),
                                             "ALEX_API_ENDPOINT": os.environ.get(
                                                 "ALEX_API_ENDPOINT", ""

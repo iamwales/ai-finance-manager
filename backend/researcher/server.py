@@ -32,6 +32,21 @@ class ResearchRequest(BaseModel):
     topic: Optional[str] = None  # Optional - if not provided, agent picks a topic
 
 
+def _litellm_model_openrouter() -> LitellmModel:
+    """Build a LiteLLM model for OpenRouter (OpenAI-compatible API)."""
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise ValueError(
+            "OPENROUTER_API_KEY is not set. Add it to your environment or .env file."
+        )
+    os.environ["OPENROUTER_API_KEY"] = api_key
+
+    # OpenRouter model id via LiteLLM, e.g. openrouter/openai/gpt-4o-mini
+    # Override with OPENROUTER_MODEL; pick a model that supports tools if you rely on MCP + function tools.
+    model_id = os.getenv("OPENROUTER_MODEL", "openrouter/openai/gpt-4o-mini")
+    return LitellmModel(model=model_id)
+
+
 async def run_research_agent(topic: str = None) -> str:
     """Run the research agent to generate investment advice."""
 
@@ -41,21 +56,7 @@ async def run_research_agent(topic: str = None) -> str:
     else:
         query = DEFAULT_RESEARCH_PROMPT
 
-    # Please override these variables with the region you are using
-    # Other choices: us-west-2 (for OpenAI OSS models) and eu-central-1
-    REGION = "us-east-1"
-    os.environ["AWS_REGION_NAME"] = REGION  # LiteLLM's preferred variable
-    os.environ["AWS_REGION"] = REGION  # Boto3 standard
-    os.environ["AWS_DEFAULT_REGION"] = REGION  # Fallback
-
-    # Please override this variable with the model you are using
-    # Common choices: bedrock/eu.amazon.nova-pro-v1:0 for EU and bedrock/us.amazon.nova-pro-v1:0 for US
-    # or bedrock/amazon.nova-pro-v1:0 if you are not using inference profiles
-    # bedrock/openai.gpt-oss-120b-1:0 for OpenAI OSS models
-    # bedrock/converse/us.anthropic.claude-sonnet-4-20250514-v1:0 for Claude Sonnet 4
-    # NOTE that nova-pro is needed to support tools and MCP servers; nova-lite is not enough - thank you Yuelin L.!
-    MODEL = "bedrock/us.amazon.nova-pro-v1:0"
-    model = LitellmModel(model=MODEL)
+    model = _litellm_model_openrouter()
 
     # Create and run the agent with MCP server
     with trace("Researcher"):
@@ -143,43 +144,18 @@ async def health():
         "service": "Alex Researcher",
         "status": "healthy",
         "alex_api_configured": bool(os.getenv("ALEX_API_ENDPOINT") and os.getenv("ALEX_API_KEY")),
+        "openrouter_configured": bool(os.getenv("OPENROUTER_API_KEY")),
         "timestamp": datetime.now(UTC).isoformat(),
         "debug_container": container_indicators,
-        "aws_region": os.environ.get("AWS_DEFAULT_REGION", "not set"),
-        "bedrock_model": "bedrock/amazon.nova-pro-v1:0",
+        "openrouter_model": os.getenv("OPENROUTER_MODEL", "openrouter/openai/gpt-4o-mini"),
     }
 
 
-@app.get("/test-bedrock")
-async def test_bedrock():
-    """Test Bedrock connection directly."""
+@app.get("/test-openrouter")
+async def test_openrouter():
+    """Smoke-test OpenRouter (LiteLLM) with a minimal agent turn."""
     try:
-        import boto3
-
-        # Set ALL region environment variables
-        os.environ["AWS_REGION_NAME"] = "us-east-1"
-        os.environ["AWS_REGION"] = "us-east-1"
-        os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
-
-        # Debug: Check what region boto3 is actually using
-        session = boto3.Session()
-        actual_region = session.region_name
-
-        # Try to create Bedrock client explicitly in us-west-2
-        client = boto3.client("bedrock-runtime", region_name="us-west-2")
-
-        # Debug: Try to list models to verify connection
-        try:
-            bedrock_client = boto3.client("bedrock", region_name="us-west-2")
-            models = bedrock_client.list_foundation_models()
-            openai_models = [
-                m["modelId"] for m in models["modelSummaries"] if "openai" in m["modelId"].lower()
-            ]
-        except Exception as list_error:
-            openai_models = f"Error listing: {str(list_error)}"
-
-        # Try basic model invocation with Nova Pro
-        model = LitellmModel(model="bedrock/amazon.nova-pro-v1:0")
+        model = _litellm_model_openrouter()
 
         agent = Agent(
             name="Test Agent",
@@ -191,13 +167,8 @@ async def test_bedrock():
 
         return {
             "status": "success",
-            "model": str(model.model),  # Use actual model from LitellmModel
-            "region": actual_region,
+            "model": str(model.model),
             "response": result.final_output,
-            "debug": {
-                "boto3_session_region": actual_region,
-                "available_openai_models": openai_models,
-            },
         }
     except Exception as e:
         import traceback
@@ -207,14 +178,6 @@ async def test_bedrock():
             "error": str(e),
             "type": type(e).__name__,
             "traceback": traceback.format_exc(),
-            "debug": {
-                "boto3_session_region": session.region_name if "session" in locals() else "unknown",
-                "env_vars": {
-                    "AWS_REGION_NAME": os.environ.get("AWS_REGION_NAME"),
-                    "AWS_REGION": os.environ.get("AWS_REGION"),
-                    "AWS_DEFAULT_REGION": os.environ.get("AWS_DEFAULT_REGION"),
-                },
-            },
         }
 
 
