@@ -4,14 +4,21 @@ Financial Planner Orchestrator Agent - coordinates portfolio analysis across spe
 
 import os
 import json
+import sys
 import boto3
 import logging
+from pathlib import Path
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from dataclasses import dataclass
 
 from agents import function_tool, RunContextWrapper
-from agents.extensions.models.litellm_model import LitellmModel
+
+_agent_root = Path(__file__).resolve().parent
+_backend = _agent_root.parent
+if not (_agent_root / "litellm_openrouter.py").exists() and (_backend / "litellm_openrouter.py").exists():
+    sys.path.insert(0, str(_backend))
+from litellm_openrouter import create_litellm_model
 
 logger = logging.getLogger()
 
@@ -262,13 +269,7 @@ def create_agent(job_id: str, portfolio_summary: Dict[str, Any], db):
     # Create context for tools
     context = PlannerContext(job_id=job_id)
 
-    # Get model configuration
-    model_id = os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-3-7-sonnet-20250219-v1:0")
-    # Set region for LiteLLM Bedrock calls
-    bedrock_region = os.getenv("BEDROCK_REGION", "us-west-2")
-    os.environ["AWS_REGION_NAME"] = bedrock_region
-
-    model = LitellmModel(model=f"bedrock/{model_id}")
+    model = create_litellm_model()
 
     tools = [
         invoke_reporter,

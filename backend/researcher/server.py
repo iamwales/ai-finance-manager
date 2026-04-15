@@ -3,7 +3,14 @@ Alex Researcher Service - Investment Advice Agent
 """
 
 import os
+import sys
 import logging
+from pathlib import Path
+
+_agent_root = Path(__file__).resolve().parent
+_backend = _agent_root.parent
+if not (_agent_root / "litellm_openrouter.py").exists() and (_backend / "litellm_openrouter.py").exists():
+    sys.path.insert(0, str(_backend))
 from datetime import datetime, UTC
 from typing import Optional
 
@@ -11,7 +18,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from agents import Agent, Runner, trace
-from agents.extensions.models.litellm_model import LitellmModel
+
+from litellm_openrouter import create_litellm_model
 
 # Suppress LiteLLM warnings about optional dependencies
 logging.getLogger("LiteLLM").setLevel(logging.CRITICAL)
@@ -32,21 +40,6 @@ class ResearchRequest(BaseModel):
     topic: Optional[str] = None  # Optional - if not provided, agent picks a topic
 
 
-def _litellm_model_openrouter() -> LitellmModel:
-    """Build a LiteLLM model for OpenRouter (OpenAI-compatible API)."""
-    api_key = os.getenv("OPENROUTER_API_KEY")
-    if not api_key:
-        raise ValueError(
-            "OPENROUTER_API_KEY is not set. Add it to your environment or .env file."
-        )
-    os.environ["OPENROUTER_API_KEY"] = api_key
-
-    # OpenRouter model id via LiteLLM, e.g. openrouter/openai/gpt-4o-mini
-    # Override with OPENROUTER_MODEL; pick a model that supports tools if you rely on MCP + function tools.
-    model_id = os.getenv("OPENROUTER_MODEL", "openrouter/openai/gpt-4o-mini")
-    return LitellmModel(model=model_id)
-
-
 async def run_research_agent(topic: str = None) -> str:
     """Run the research agent to generate investment advice."""
 
@@ -56,7 +49,7 @@ async def run_research_agent(topic: str = None) -> str:
     else:
         query = DEFAULT_RESEARCH_PROMPT
 
-    model = _litellm_model_openrouter()
+    model = create_litellm_model()
 
     # Create and run the agent with MCP server
     with trace("Researcher"):
@@ -69,7 +62,8 @@ async def run_research_agent(topic: str = None) -> str:
                 mcp_servers=[playwright_mcp],
             )
 
-            result = await Runner.run(agent, input=query, max_turns=15)
+            max_turns = int(os.getenv("RESEARCHER_MAX_TURNS", "15"))
+            result = await Runner.run(agent, input=query, max_turns=max_turns)
 
     return result.final_output
 
@@ -155,7 +149,7 @@ async def health():
 async def test_openrouter():
     """Smoke-test OpenRouter (LiteLLM) with a minimal agent turn."""
     try:
-        model = _litellm_model_openrouter()
+        model = create_litellm_model()
 
         agent = Agent(
             name="Test Agent",

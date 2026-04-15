@@ -13,6 +13,7 @@ After answering questions, say exactly which guide you're on and any issues. Be 
 ## What You're Building
 
 You'll deploy a complete SaaS frontend with:
+
 - **Authentication**: Clerk-based sign-in/sign-up with automatic user creation
 - **Portfolio Management**: Add accounts, track positions, edit holdings
 - **AI Analysis**: Trigger and monitor multi-agent analysis with real-time progress
@@ -42,9 +43,12 @@ graph TB
     style Clerk fill:#6C5CE7
 ```
 
+
+
 ## Prerequisites
 
 Before starting, ensure you have:
+
 - Completed Guides 1-6 (all backend infrastructure deployed)
 - AWS CLI configured
 - Node.js 20+ and npm installed
@@ -59,15 +63,17 @@ We'll use Clerk for authentication - the same service from earlier in the course
 ### 1.1 Get Your Clerk Credentials
 
 If you have Clerk credentials from a previous project:
+
 1. Sign in to [Clerk Dashboard](https://dashboard.clerk.com)
 2. Select your existing application
 3. Navigate to **API Keys** in the left sidebar
 4. You'll need:
-   - Publishable Key (starts with `pk_`)
-   - Secret Key (starts with `sk_`)
-   - JWKS Endpoint URL (found under **Show JWT Public Key** → **JWKS Endpoint**)
+  - Publishable Key (starts with `pk_`)
+  - Secret Key (starts with `sk_`)
+  - JWKS Endpoint URL (found under **Show JWT Public Key** → **JWKS Endpoint**)
 
 If you need to create a new Clerk application:
+
 1. Sign up at [clerk.com](https://clerk.com)
 2. Create a new application
 3. Choose **Email** and optionally **Google** for sign-in methods
@@ -99,9 +105,11 @@ Now add Clerk configuration to your root `.env` file:
 
 # Part 7 - Clerk Authentication
 CLERK_JWKS_URL=https://your-app.clerk.accounts.dev/.well-known/jwks.json
+https://amazing-jaguar-16.clerk.accounts.dev/.well-known/jwks.json
 ```
 
 To find your JWKS URL:
+
 1. Go to Clerk Dashboard → **API Keys**
 2. Click **Show JWT Public Key**
 3. Copy the **JWKS Endpoint** URL
@@ -134,6 +142,7 @@ uv run run_local.py
 ```
 
 You should see:
+
 ```
 🚀 Starting FastAPI backend...
   ✅ Backend running at http://localhost:8000
@@ -157,12 +166,14 @@ Open your browser and visit [http://localhost:3000](http://localhost:3000)
 Open [http://localhost:8000/docs](http://localhost:8000/docs) to see the Swagger API documentation.
 
 This interactive documentation shows:
+
 - All available API endpoints
 - Request/response schemas
 - Authentication requirements
 - Try-it-out functionality (requires JWT token)
 
 Key endpoints:
+
 - `GET /api/user` - Get or create user profile
 - `GET /api/accounts` - List investment accounts
 - `POST /api/positions` - Add positions to accounts
@@ -180,6 +191,7 @@ Let's create a sample portfolio to work with.
 3. Click **Populate Test Data** button
 
 The system creates:
+
 - 3 accounts (401k, Roth IRA, Taxable)
 - Various ETF and stock positions
 - Cash balances
@@ -187,6 +199,7 @@ The system creates:
 ### 3.2 Explore Account Management
 
 Click on any account to:
+
 - View positions with current values
 - Edit position quantities
 - Add new positions
@@ -194,6 +207,7 @@ Click on any account to:
 - Update cash balance
 
 Try editing a position:
+
 1. Click the edit icon next to any position
 2. Change the quantity
 3. Click save
@@ -231,6 +245,7 @@ clerk_issuer   = "https://engaging-feline-80.clerk.accounts.dev"
 ```
 
 To find your AWS account ID:
+
 ```bash
 aws sts get-caller-identity --query Account --output text
 ```
@@ -264,6 +279,7 @@ terraform apply
 ```
 
 Type `yes` when prompted. This creates:
+
 - S3 bucket for static frontend
 - CloudFront CDN distribution
 - API Gateway with Lambda integration
@@ -281,6 +297,7 @@ terraform output
 ```
 
 You'll see:
+
 - `cloudfront_url` - Your frontend URL
 - `api_gateway_url` - Your API endpoint
 - `s3_bucket` - Frontend bucket name
@@ -325,6 +342,7 @@ uv run deploy.py
 ```
 
 This script:
+
 1. Uploads built files to S3
 2. Sets correct content types
 3. Invalidates CloudFront cache
@@ -335,6 +353,7 @@ This script:
 ### 6.1 Access Your Application
 
 Open the CloudFront URL from the Terraform output in your browser:
+
 ```
 https://d1234567890.cloudfront.net
 ```
@@ -357,6 +376,7 @@ Now that everything is deployed, let's run the AI analysis!
 ### 7.1 Navigate to Advisor Team
 
 Click **Advisor Team** in the navigation. You'll see four specialist agents:
+
 - 🎯 **Financial Planner** - Orchestrates the analysis
 - 📊 **Portfolio Analyst** - Analyzes holdings and performance
 - 📈 **Chart Specialist** - Creates visualizations
@@ -368,9 +388,9 @@ Note: The fifth agent (InstrumentTagger) runs invisibly when needed.
 
 1. Click the **Start New Analysis** button (purple, prominent)
 2. Watch the progress visualization:
-   - Financial Planner lights up first
-   - Then three agents work in parallel
-   - Each agent shows a glowing effect when active
+  - Financial Planner lights up first
+  - Then three agents work in parallel
+  - Each agent shows a glowing effect when active
 3. Wait 60-90 seconds for completion
 4. Automatically redirects to the Analysis page
 
@@ -379,24 +399,28 @@ Note: The fifth agent (InstrumentTagger) runs invisibly when needed.
 The Analysis page has four tabs:
 
 **Overview Tab**:
+
 - Executive summary
 - Key observations
 - Risk assessment
 - Recommendations
 
 **Charts Tab**:
+
 - Asset allocation pie chart
 - Geographic exposure
 - Sector breakdown
 - Top holdings
 
 **Retirement Tab**:
+
 - Monte Carlo simulation results
 - Success probability
 - Portfolio projections
 - Retirement readiness score
 
 **Recommendations Tab**:
+
 - Specific action items
 - Rebalancing suggestions
 - Risk adjustments
@@ -442,10 +466,10 @@ When you trigger an analysis:
 1. Go to [CloudFront Console](https://console.aws.amazon.com/cloudfront)
 2. Click on your distribution
 3. Check **Monitoring** tab for:
-   - Requests per second
-   - Cache hit ratio
-   - Data transfer
-   - Origin requests
+  - Requests per second
+  - Cache hit ratio
+  - Data transfer
+  - Origin requests
 
 ## Step 9: Cost Monitoring
 
@@ -461,6 +485,7 @@ As a responsible AWS user, always monitor costs:
 ### 9.2 Expected Costs
 
 For this complete application:
+
 - **Lambda**: < $1/month (pay per invocation)
 - **API Gateway**: < $4/month (1M requests free tier)
 - **Aurora**: $43-60/month (biggest cost)
@@ -490,6 +515,7 @@ terraform destroy
 ### Frontend Won't Build
 
 If `npm run build` fails:
+
 1. Check Node.js version (needs 20+)
 2. Delete `node_modules` and `.next` directories
 3. Run `npm install` again
@@ -498,6 +524,7 @@ If `npm run build` fails:
 ### API Returns 401 Unauthorized
 
 If API calls fail with 401:
+
 1. Verify Clerk keys in `.env.local`
 2. Check JWKS URL in Lambda environment variables
 3. Sign out and sign in again
@@ -506,6 +533,7 @@ If API calls fail with 401:
 ### Analysis Doesn't Start
 
 If analysis stays pending:
+
 1. Check SQS queue for messages
 2. Verify planner Lambda has SQS trigger
 3. Check CloudWatch logs for errors
@@ -514,6 +542,7 @@ If analysis stays pending:
 ### CloudFront Returns 403
 
 If you get access denied:
+
 1. Check S3 bucket policy
 2. Verify CloudFront OAI has access
 3. Wait 15 minutes for propagation
@@ -522,6 +551,7 @@ If you get access denied:
 ### Charts Don't Display
 
 If charts are blank:
+
 1. Check browser console for errors
 2. Verify chart data in job results
 3. Check Recharts library loaded
@@ -551,6 +581,7 @@ The application implements several security best practices:
 ### Scalability Design
 
 The architecture scales automatically:
+
 - **CloudFront**: Handles millions of requests
 - **API Gateway**: Auto-scales to demand
 - **Lambda**: Concurrent execution up to 1000
@@ -564,6 +595,7 @@ Congratulations! You've deployed a complete AI-powered financial planning applic
 ### Explore Advanced Features
 
 Try these additional features:
+
 1. Create multiple accounts with different strategies
 2. Test with international ETFs
 3. Adjust retirement parameters
@@ -572,6 +604,7 @@ Try these additional features:
 ### Customize the Application
 
 Ideas for enhancement:
+
 - Add more chart types
 - Implement portfolio rebalancing
 - Add email notifications
@@ -581,6 +614,7 @@ Ideas for enhancement:
 ### Continue Learning
 
 Proceed to [Guide 8](8_observability.md) where you'll add:
+
 - Comprehensive monitoring with CloudWatch
 - Distributed tracing with X-Ray
 - Security scanning
@@ -589,6 +623,7 @@ Proceed to [Guide 8](8_observability.md) where you'll add:
 ## Summary
 
 In this guide, you successfully:
+
 - ✅ Set up Clerk authentication
 - ✅ Deployed a React/NextJS frontend
 - ✅ Created a FastAPI backend on Lambda
@@ -602,11 +637,13 @@ Your Alex Financial Advisor is now live and ready for users! 🎉
 ## Quick Reference
 
 ### Key URLs
+
 - **Frontend**: Your CloudFront URL
 - **API Docs**: Your API Gateway URL + `/docs`
-- **Clerk Dashboard**: https://dashboard.clerk.com
+- **Clerk Dashboard**: [https://dashboard.clerk.com](https://dashboard.clerk.com)
 
 ### Common Commands
+
 ```bash
 # Local development
 uv run run_local.py
@@ -623,6 +660,7 @@ aws logs tail /aws/lambda/alex-api --follow
 ```
 
 ### Cost Management
+
 - Set up billing alerts
 - Review costs weekly
 - Destroy resources when not needed

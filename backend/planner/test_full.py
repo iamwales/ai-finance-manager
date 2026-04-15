@@ -57,8 +57,8 @@ def main():
     region = boto3.Session().region_name
     print(f"AWS Account: {account_id}")
     print(f"AWS Region: {region}")
-    print(f"Bedrock Region: {os.getenv('BEDROCK_REGION', 'us-west-2')}")
-    print(f"Bedrock Model: {os.getenv('BEDROCK_MODEL_ID', 'Not set')}")
+    print(f"OpenRouter model: {os.getenv('OPENROUTER_MODEL', 'openrouter/openai/gpt-4o-mini')}")
+    print(f"OPENROUTER_API_KEY set: {bool(os.getenv('OPENROUTER_API_KEY'))}")
     print()
     
     # Check for test user

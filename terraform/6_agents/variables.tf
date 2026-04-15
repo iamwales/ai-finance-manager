@@ -18,14 +18,16 @@ variable "vector_bucket" {
   type        = string
 }
 
-variable "bedrock_model_id" {
-  description = "Bedrock model ID to use for agents"
+variable "openrouter_api_key" {
+  description = "OpenRouter API key for LiteLLM (https://openrouter.ai/keys)"
   type        = string
+  sensitive   = true
 }
 
-variable "bedrock_region" {
-  description = "AWS region for Bedrock"
+variable "openrouter_model" {
+  description = "LiteLLM model id for OpenRouter (e.g. openrouter/openai/gpt-4o-mini)"
   type        = string
+  default     = "openrouter/openai/gpt-4o-mini"
 }
 
 variable "sagemaker_endpoint" {

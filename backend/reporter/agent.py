@@ -4,12 +4,19 @@ Report Writer Agent - generates portfolio analysis narratives.
 
 import os
 import json
+import sys
 import logging
+from pathlib import Path
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 
 from agents import function_tool, RunContextWrapper
-from agents.extensions.models.litellm_model import LitellmModel
+
+_agent_root = Path(__file__).resolve().parent
+_backend = _agent_root.parent
+if not (_agent_root / "litellm_openrouter.py").exists() and (_backend / "litellm_openrouter.py").exists():
+    sys.path.insert(0, str(_backend))
+from litellm_openrouter import create_litellm_model
 
 logger = logging.getLogger()
 
@@ -185,15 +192,7 @@ async def get_market_insights(
 def create_agent(job_id: str, portfolio_data: Dict[str, Any], user_data: Dict[str, Any], db=None):
     """Create the reporter agent with tools and context."""
 
-    # Get model configuration
-    model_id = os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-3-7-sonnet-20250219-v1:0")
-    # Set region for LiteLLM Bedrock calls
-    bedrock_region = os.getenv("BEDROCK_REGION", "us-west-2")
-    logger.info(f"DEBUG: BEDROCK_REGION from env = {bedrock_region}")
-    os.environ["AWS_REGION_NAME"] = bedrock_region
-    logger.info(f"DEBUG: Set AWS_REGION_NAME to {bedrock_region}")
-
-    model = LitellmModel(model=f"bedrock/{model_id}")
+    model = create_litellm_model()
 
     # Create context
     context = ReporterContext(

@@ -15,15 +15,16 @@ RUN npx -y playwright install --with-deps chromium
 # Install Python package manager
 RUN pip install uv
 
-# Copy project files
-COPY pyproject.toml uv.lock ./
+# Copy project files (build context = backend/)
+COPY researcher/pyproject.toml researcher/uv.lock ./
 
 # Install Python dependencies during build
 # uv will automatically install packages for the container's architecture (linux/amd64)
 RUN uv sync --frozen --no-install-project
 
 # Copy application code
-COPY *.py ./
+COPY litellm_openrouter.py ./
+COPY researcher/*.py ./
 
 # Expose port
 EXPOSE 8000
