@@ -36,7 +36,7 @@ output "setup_instructions" {
     Dashboard Features:
 
     AI Model Usage Dashboard:
-    - Alex agent Lambda invocations and errors (LLM is OpenRouter, not in AWS metrics)
+    - Alex agent Lambda invocations and errors
     - SageMaker endpoint invocations
     - SageMaker model latency
     - Endpoint resource utilization (CPU/Memory)

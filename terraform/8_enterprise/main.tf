@@ -14,22 +14,12 @@ provider "aws" {
   region = var.aws_region
 }
 
-# Data sources
-data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
-
 locals {
   name_prefix = "alex"
-
-  common_tags = {
-    Project   = "alex"
-    Part      = "8_enterprise"
-    ManagedBy = "terraform"
-  }
 }
 
 # ========================================
-# Lambda agents & embeddings (LLM via OpenRouter — not in CloudWatch)
+# CloudWatch: agent Lambdas + SageMaker embedding endpoint
 # ========================================
 
 resource "aws_cloudwatch_dashboard" "ai_model_usage" {
@@ -52,7 +42,7 @@ resource "aws_cloudwatch_dashboard" "ai_model_usage" {
           view    = "timeSeries"
           stacked = false
           region  = var.aws_region
-          title   = "Alex agent Lambda invocations (LLM: OpenRouter)"
+          title   = "Alex agent Lambda invocations"
           period  = 300
           stat    = "Sum"
           yAxis = {

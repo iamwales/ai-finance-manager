@@ -105,7 +105,6 @@ Now add Clerk configuration to your root `.env` file:
 
 # Part 7 - Clerk Authentication
 CLERK_JWKS_URL=https://your-app.clerk.accounts.dev/.well-known/jwks.json
-https://amazing-jaguar-16.clerk.accounts.dev/.well-known/jwks.json
 ```
 
 To find your JWKS URL:
