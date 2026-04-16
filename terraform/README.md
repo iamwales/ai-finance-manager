@@ -55,13 +55,14 @@ terraform destroy
 
 Some Terraform configurations require environment variables from your `.env` file:
 
-- `OPENAI_API_KEY` - For the researcher agent (Part 4)
+- `OPENROUTER_API_KEY` / `openrouter_api_key` - For the researcher (Part 4) and Lambda agents (Part 6)
+- `OPENAI_API_KEY` / `openai_api_key` - Optional; LangFuse / Agents SDK tracing (Parts 6–8)
 - `ALEX_API_ENDPOINT` - API Gateway endpoint (from Part 3)
 - `ALEX_API_KEY` - API key for ingestion (from Part 3)
 - `AURORA_CLUSTER_ARN` - Aurora cluster ARN (from Part 5)
 - `AURORA_SECRET_ARN` - Secrets Manager ARN (from Part 5)
 - `VECTOR_BUCKET` - S3 Vectors bucket name (from Part 3)
-- `BEDROCK_MODEL_ID` - Bedrock model to use (Part 6)
+- `OPENROUTER_MODEL` - LiteLLM OpenRouter model id (Part 6, optional default)
 
 ## State Management
 

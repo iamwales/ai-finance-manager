@@ -14,22 +14,12 @@ provider "aws" {
   region = var.aws_region
 }
 
-# Data sources
-data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
-
 locals {
   name_prefix = "alex"
-
-  common_tags = {
-    Project   = "alex"
-    Part      = "8_enterprise"
-    ManagedBy = "terraform"
-  }
 }
 
 # ========================================
-# Bedrock & AI Model Usage Dashboard
+# CloudWatch: agent Lambdas + SageMaker embedding endpoint
 # ========================================
 
 resource "aws_cloudwatch_dashboard" "ai_model_usage" {
@@ -37,21 +27,22 @@ resource "aws_cloudwatch_dashboard" "ai_model_usage" {
 
   dashboard_body = jsonencode({
     widgets = [
-      # Bedrock Model Invocations
       {
         type   = "metric"
         width  = 12
         height = 6
         properties = {
           metrics = [
-            ["AWS/Bedrock", "Invocations", "ModelId", var.bedrock_model_id, { stat = "Sum", label = "Model Invocations", id = "m1", color = "#1f77b4" }],
-            [".", "InvocationClientErrors", ".", ".", { stat = "Sum", label = "Client Errors", id = "m2", color = "#d62728" }],
-            [".", "InvocationServerErrors", ".", ".", { stat = "Sum", label = "Server Errors", id = "m3", color = "#ff7f0e" }]
+            ["AWS/Lambda", "Invocations", "FunctionName", "alex-planner", { stat = "Sum", label = "planner" }],
+            ["...", "Invocations", ".", "alex-tagger", { stat = "Sum", label = "tagger" }],
+            ["...", "Invocations", ".", "alex-reporter", { stat = "Sum", label = "reporter" }],
+            ["...", "Invocations", ".", "alex-charter", { stat = "Sum", label = "charter" }],
+            ["...", "Invocations", ".", "alex-retirement", { stat = "Sum", label = "retirement" }]
           ]
           view    = "timeSeries"
           stacked = false
-          region  = var.bedrock_region
-          title   = "Bedrock Model Invocations (${var.bedrock_model_id})"
+          region  = var.aws_region
+          title   = "Alex agent Lambda invocations"
           period  = 300
           stat    = "Sum"
           yAxis = {
@@ -62,49 +53,27 @@ resource "aws_cloudwatch_dashboard" "ai_model_usage" {
           }
         }
       },
-      # Bedrock Token Usage
       {
         type   = "metric"
         width  = 12
         height = 6
         properties = {
           metrics = [
-            ["AWS/Bedrock", "InputTokenCount", "ModelId", var.bedrock_model_id, { stat = "Sum", label = "Input Tokens", id = "t1", color = "#2ca02c" }],
-            [".", "OutputTokenCount", ".", ".", { stat = "Sum", label = "Output Tokens", id = "t2", color = "#9467bd" }]
+            ["AWS/Lambda", "Errors", "FunctionName", "alex-planner", { stat = "Sum", label = "planner" }],
+            ["...", "Errors", ".", "alex-tagger", { stat = "Sum", label = "tagger" }],
+            ["...", "Errors", ".", "alex-reporter", { stat = "Sum", label = "reporter" }],
+            ["...", "Errors", ".", "alex-charter", { stat = "Sum", label = "charter" }],
+            ["...", "Errors", ".", "alex-retirement", { stat = "Sum", label = "retirement" }]
           ]
           view    = "timeSeries"
-          stacked = true
-          region  = var.bedrock_region
-          title   = "Bedrock Token Usage (${var.bedrock_model_id})"
+          stacked = false
+          region  = var.aws_region
+          title   = "Alex agent Lambda errors"
           period  = 300
           stat    = "Sum"
           yAxis = {
             left = {
-              label     = "Tokens"
-              showUnits = false
-            }
-          }
-        }
-      },
-      # Bedrock Latency
-      {
-        type   = "metric"
-        width  = 12
-        height = 6
-        properties = {
-          metrics = [
-            ["AWS/Bedrock", "InvocationLatency", "ModelId", var.bedrock_model_id, { stat = "Average", label = "Average Latency", id = "l1", color = "#1f77b4" }],
-            [".", ".", ".", ".", { stat = "Maximum", label = "Max Latency", id = "l2", color = "#d62728" }],
-            [".", ".", ".", ".", { stat = "Minimum", label = "Min Latency", id = "l3", color = "#2ca02c" }]
-          ]
-          view    = "timeSeries"
-          stacked = false
-          region  = var.bedrock_region
-          title   = "Bedrock Response Latency (${var.bedrock_model_id})"
-          period  = 300
-          yAxis = {
-            left = {
-              label     = "Latency (ms)"
+              label     = "Count"
               showUnits = false
             }
           }

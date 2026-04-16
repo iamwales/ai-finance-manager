@@ -161,19 +161,6 @@ resource "aws_iam_role_policy" "lambda_agents_policy" {
           "sagemaker:InvokeEndpoint"
         ]
         Resource = "arn:aws:sagemaker:${var.aws_region}:${data.aws_caller_identity.current.account_id}:endpoint/${var.sagemaker_endpoint}"
-      },
-      # Bedrock access for all agents
-      {
-        Effect = "Allow"
-        Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
-        ]
-        # Replaced ${var.bedrock_region} with * for Bedrock region workaround
-        Resource = [
-          "arn:aws:bedrock:*::foundation-model/*",
-          "arn:aws:bedrock:*:*:inference-profile/*"
-        ]
       }
     ]
   })
@@ -239,18 +226,18 @@ resource "aws_lambda_function" "planner" {
       AURORA_CLUSTER_ARN = var.aurora_cluster_arn
       AURORA_SECRET_ARN  = var.aurora_secret_arn
       DATABASE_NAME      = "alex"
-      VECTOR_BUCKET      = var.vector_bucket
-      BEDROCK_MODEL_ID   = var.bedrock_model_id
-      BEDROCK_REGION     = var.bedrock_region
-      DEFAULT_AWS_REGION = var.aws_region
-      SAGEMAKER_ENDPOINT = var.sagemaker_endpoint
-      POLYGON_API_KEY    = var.polygon_api_key
-      POLYGON_PLAN       = var.polygon_plan
+      VECTOR_BUCKET        = var.vector_bucket
+      OPENROUTER_API_KEY   = var.openrouter_api_key
+      OPENROUTER_MODEL     = var.openrouter_model
+      DEFAULT_AWS_REGION   = var.aws_region
+      SAGEMAKER_ENDPOINT   = var.sagemaker_endpoint
+      POLYGON_API_KEY      = var.polygon_api_key
+      POLYGON_PLAN         = var.polygon_plan
       # LangFuse observability (optional)
-      LANGFUSE_PUBLIC_KEY = var.langfuse_public_key
-      LANGFUSE_SECRET_KEY = var.langfuse_secret_key
-      LANGFUSE_HOST       = var.langfuse_host
-      OPENAI_API_KEY      = var.openai_api_key
+      LANGFUSE_PUBLIC_KEY  = var.langfuse_public_key
+      LANGFUSE_SECRET_KEY  = var.langfuse_secret_key
+      LANGFUSE_HOST        = var.langfuse_host
+      OPENAI_API_KEY       = var.openai_api_key
     }
   }
 
@@ -289,15 +276,15 @@ resource "aws_lambda_function" "tagger" {
     variables = {
       AURORA_CLUSTER_ARN = var.aurora_cluster_arn
       AURORA_SECRET_ARN  = var.aurora_secret_arn
-      DATABASE_NAME      = "alex"
-      BEDROCK_MODEL_ID   = var.bedrock_model_id
-      BEDROCK_REGION     = var.bedrock_region
-      DEFAULT_AWS_REGION = var.aws_region
+      DATABASE_NAME        = "alex"
+      OPENROUTER_API_KEY   = var.openrouter_api_key
+      OPENROUTER_MODEL     = var.openrouter_model
+      DEFAULT_AWS_REGION   = var.aws_region
       # LangFuse observability (optional)
-      LANGFUSE_PUBLIC_KEY = var.langfuse_public_key
-      LANGFUSE_SECRET_KEY = var.langfuse_secret_key
-      LANGFUSE_HOST       = var.langfuse_host
-      OPENAI_API_KEY      = var.openai_api_key
+      LANGFUSE_PUBLIC_KEY  = var.langfuse_public_key
+      LANGFUSE_SECRET_KEY  = var.langfuse_secret_key
+      LANGFUSE_HOST        = var.langfuse_host
+      OPENAI_API_KEY       = var.openai_api_key
     }
   }
   
@@ -329,16 +316,16 @@ resource "aws_lambda_function" "reporter" {
     variables = {
       AURORA_CLUSTER_ARN = var.aurora_cluster_arn
       AURORA_SECRET_ARN  = var.aurora_secret_arn
-      DATABASE_NAME      = "alex"
-      BEDROCK_MODEL_ID   = var.bedrock_model_id
-      BEDROCK_REGION     = var.bedrock_region
-      DEFAULT_AWS_REGION = var.aws_region
-      SAGEMAKER_ENDPOINT = var.sagemaker_endpoint
+      DATABASE_NAME        = "alex"
+      OPENROUTER_API_KEY   = var.openrouter_api_key
+      OPENROUTER_MODEL     = var.openrouter_model
+      DEFAULT_AWS_REGION   = var.aws_region
+      SAGEMAKER_ENDPOINT   = var.sagemaker_endpoint
       # LangFuse observability (optional)
-      LANGFUSE_PUBLIC_KEY = var.langfuse_public_key
-      LANGFUSE_SECRET_KEY = var.langfuse_secret_key
-      LANGFUSE_HOST       = var.langfuse_host
-      OPENAI_API_KEY      = var.openai_api_key
+      LANGFUSE_PUBLIC_KEY  = var.langfuse_public_key
+      LANGFUSE_SECRET_KEY  = var.langfuse_secret_key
+      LANGFUSE_HOST        = var.langfuse_host
+      OPENAI_API_KEY       = var.openai_api_key
     }
   }
 
@@ -370,15 +357,15 @@ resource "aws_lambda_function" "charter" {
     variables = {
       AURORA_CLUSTER_ARN = var.aurora_cluster_arn
       AURORA_SECRET_ARN  = var.aurora_secret_arn
-      DATABASE_NAME      = "alex"
-      BEDROCK_MODEL_ID   = var.bedrock_model_id
-      BEDROCK_REGION     = var.bedrock_region
-      DEFAULT_AWS_REGION = var.aws_region
+      DATABASE_NAME        = "alex"
+      OPENROUTER_API_KEY   = var.openrouter_api_key
+      OPENROUTER_MODEL     = var.openrouter_model
+      DEFAULT_AWS_REGION   = var.aws_region
       # LangFuse observability (optional)
-      LANGFUSE_PUBLIC_KEY = var.langfuse_public_key
-      LANGFUSE_SECRET_KEY = var.langfuse_secret_key
-      LANGFUSE_HOST       = var.langfuse_host
-      OPENAI_API_KEY      = var.openai_api_key
+      LANGFUSE_PUBLIC_KEY  = var.langfuse_public_key
+      LANGFUSE_SECRET_KEY  = var.langfuse_secret_key
+      LANGFUSE_HOST        = var.langfuse_host
+      OPENAI_API_KEY       = var.openai_api_key
     }
   }
 
@@ -410,15 +397,15 @@ resource "aws_lambda_function" "retirement" {
     variables = {
       AURORA_CLUSTER_ARN = var.aurora_cluster_arn
       AURORA_SECRET_ARN  = var.aurora_secret_arn
-      DATABASE_NAME      = "alex"
-      BEDROCK_MODEL_ID   = var.bedrock_model_id
-      BEDROCK_REGION     = var.bedrock_region
-      DEFAULT_AWS_REGION = var.aws_region
+      DATABASE_NAME        = "alex"
+      OPENROUTER_API_KEY   = var.openrouter_api_key
+      OPENROUTER_MODEL     = var.openrouter_model
+      DEFAULT_AWS_REGION   = var.aws_region
       # LangFuse observability (optional)
-      LANGFUSE_PUBLIC_KEY = var.langfuse_public_key
-      LANGFUSE_SECRET_KEY = var.langfuse_secret_key
-      LANGFUSE_HOST       = var.langfuse_host
-      OPENAI_API_KEY      = var.openai_api_key
+      LANGFUSE_PUBLIC_KEY  = var.langfuse_public_key
+      LANGFUSE_SECRET_KEY  = var.langfuse_secret_key
+      LANGFUSE_HOST        = var.langfuse_host
+      OPENAI_API_KEY       = var.openai_api_key
     }
   }
 

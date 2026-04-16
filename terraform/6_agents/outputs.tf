@@ -53,7 +53,6 @@ output "setup_instructions" {
        - /aws/lambda/alex-charter
        - /aws/lambda/alex-retirement
     
-    Bedrock Model: ${var.bedrock_model_id}
-    Region: ${var.bedrock_region}
+    LLM: OpenRouter (${var.openrouter_model})
   EOT
 }

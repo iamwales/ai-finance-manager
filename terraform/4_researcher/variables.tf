@@ -3,8 +3,8 @@ variable "aws_region" {
   type        = string
 }
 
-variable "openai_api_key" {
-  description = "OpenAI API key for the researcher agent"
+variable "openrouter_api_key" {
+  description = "OpenRouter API key for the researcher agent (https://openrouter.ai/keys)"
   type        = string
   sensitive   = true
 }

@@ -15,11 +15,16 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 
-def run_command(cmd, capture_output=False, shell=False):
+def run_command(cmd, capture_output=False, shell=False, cwd=None):
     """Run a command and handle errors."""
     try:
         result = subprocess.run(
-            cmd, shell=shell, capture_output=capture_output, text=True, check=True
+            cmd,
+            shell=shell,
+            capture_output=capture_output,
+            text=True,
+            check=True,
+            cwd=cwd,
         )
         if capture_output:
             return result.stdout.strip()
@@ -95,7 +100,8 @@ def main():
     timestamp = int(time.time())
     image_tag = f"deploy-{timestamp}"
 
-    # Build Docker image
+    # Build Docker image (context = backend/ so we can COPY litellm_openrouter.py + researcher/)
+    backend_dir = Path(__file__).resolve().parent.parent
     print(f"\nBuilding Docker image for linux/amd64 with tag: {image_tag}")
     print("(This ensures compatibility with AWS App Runner)")
     run_command(
@@ -104,11 +110,13 @@ def main():
             "build",
             "--platform",
             "linux/amd64",
+            "-f",
+            str(backend_dir / "researcher" / "Dockerfile"),
             "-t",
             f"{ecr_repository}:{image_tag}",
-            # Removed --no-cache to use Docker layer caching for faster builds
-            ".",
-        ]
+            str(backend_dir),
+        ],
+        cwd=str(backend_dir),
     )
 
     # Tag for ECR with both unique tag and latest
@@ -188,7 +196,16 @@ def main():
                                     "ImageConfiguration": {
                                         "Port": "8000",
                                         "RuntimeEnvironmentVariables": {
-                                            "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", ""),
+                                            "OPENROUTER_API_KEY": os.environ.get(
+                                                "OPENROUTER_API_KEY", ""
+                                            ),
+                                            "OPENROUTER_MODEL": os.environ.get(
+                                                "OPENROUTER_MODEL",
+                                                "openrouter/openai/gpt-4o-mini",
+                                            ),
+                                            "RESEARCHER_MAX_TURNS": os.environ.get(
+                                                "RESEARCHER_MAX_TURNS", "6"
+                                            ),
                                             "ALEX_API_KEY": os.environ.get("ALEX_API_KEY", ""),
                                             "ALEX_API_ENDPOINT": os.environ.get(
                                                 "ALEX_API_ENDPOINT", ""

@@ -1,12 +1,14 @@
 # Building Alex: Part 3 - Ingestion Pipeline with S3 Vectors
 
 Welcome back! In this guide, we'll deploy a cost-effective vector storage solution using AWS S3 Vectors:
+
 - S3 Vectors for vector storage (90% cheaper than OpenSearch!)
-- Lambda function for document ingestion  
+- Lambda function for document ingestion
 - API Gateway with API key authentication
 - Integration with the SageMaker embedding endpoint
 
 ## Prerequisites
+
 - Completed [Guide 1](1_permissions.md) (AWS setup)
 - Completed [Guide 2](2_sagemaker.md) (SageMaker deployment)
 - AWS CLI configured
@@ -33,12 +35,12 @@ Since S3 Vectors uses a different namespace than regular S3, we'll create it via
 2. Look for **"Vector buckets"** in the left navigation (not regular buckets)
 3. Click **"Create vector bucket"**
 4. Configure:
-   - Bucket name: `alex-vectors-{your-account-id}` (replace with your actual account ID)
-   - Encryption: Keep default (SSE-S3)
+    - Bucket name: `alex-vectors-{your-account-id}` (replace with your actual account ID)
+    - Encryption: Keep default (SSE-S3)
 5. After creating the bucket, create an index:
-   - Index name: `financial-research`
-   - Dimension: `384`
-   - Distance metric: `Cosine`
+    - Index name: `financial-research`
+    - Dimension: `384`
+    - Distance metric: `Cosine`
 6. Click **"Create vector index"**
 
 ## Step 2: Prepare the Lambda Deployment Package
@@ -54,6 +56,7 @@ uv run package.py
 ```
 
 This creates `lambda_function.zip` containing your function and all dependencies. You should see:
+
 ```
 ✅ Deployment package created: lambda_function.zip
    Size: ~15 MB
@@ -72,6 +75,7 @@ cp terraform.tfvars.example terraform.tfvars
 ```
 
 Edit `terraform.tfvars` and set your values:
+
 ```hcl
 aws_region = "us-east-1"  # Use your DEFAULT_AWS_REGION from .env
 sagemaker_endpoint_name = "alex-embedding-endpoint"  # From Part 2
@@ -98,6 +102,7 @@ After deployment, Terraform will display important outputs. You need to save the
 ### Get Your API Key
 
 First, get your API key using the command shown in Terraform output:
+
 ```bash
 # Replace the ID with the one from your Terraform output
 aws apigateway get-api-key --api-key YOUR_API_KEY_ID --include-value --query 'value' --output text
@@ -106,6 +111,7 @@ aws apigateway get-api-key --api-key YOUR_API_KEY_ID --include-value --query 'va
 ### Update Your .env File
 
 Navigate back to project root and update your `.env`:
+
 ```bash
 cd ../..
 
@@ -113,14 +119,16 @@ nano .env  # or use your preferred editor
 ```
 
 Add or update these lines in your `.env` file:
+
 ```
 # From Part 3 - get these values from Terraform output
 VECTOR_BUCKET=alex-vectors-YOUR_ACCOUNT_ID
-ALEX_API_ENDPOINT=https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/prod/ingest
+ALEX_API_ENDPOINT=https://unk07f045m.execute-api.us-east-1.amazonaws.com/prod/ingest
 ALEX_API_KEY=your-api-key-here
 ```
 
 💡 **Tip**: You can view Terraform outputs anytime:
+
 ```bash
 cd terraform/3_ingestion
 terraform output
@@ -136,6 +144,7 @@ uv run test_ingest_s3vectors.py
 ```
 
 You should see:
+
 ```
 ✓ Success! Document ID: [uuid]
 Testing complete!
@@ -164,8 +173,9 @@ curl -X POST $ALEX_API_ENDPOINT \
 ```
 
 You should see:
+
 ```json
-{"message": "Document indexed successfully", "document_id": "..."}
+{ "message": "Document indexed successfully", "document_id": "..." }
 ```
 
 ## Architecture Overview
@@ -177,33 +187,37 @@ graph LR
     C --> D[SageMaker Endpoint]
     D -->|Embeddings| C
     C --> E[S3 Vectors]
-    
+
     style E fill:#90EE90,stroke:#228B22,stroke-width:3px
 ```
 
 ## Cost Comparison
 
-| Service | Monthly Cost (Estimate) |
-|---------|------------------------|
-| OpenSearch Serverless | ~$200-300 |
-| S3 Vectors | ~$20-30 |
-| **Savings** | **90%!** |
+| Service               | Monthly Cost (Estimate) |
+| --------------------- | ----------------------- |
+| OpenSearch Serverless | ~$200-300               |
+| S3 Vectors            | ~$20-30                 |
+| **Savings**           | **90%!**                |
 
 ## Troubleshooting
 
 ### "Vector bucket not found"
+
 - Ensure you created the bucket with vector configuration enabled
 - Check the bucket name matches exactly
 
 ### "AccessDenied" errors
+
 - Make sure your IAM user has S3 and S3 Vectors permissions
 - The Lambda role needs `s3vectors:*` permissions
 
 ### S3 Vectors Command Not Found
+
 - Ensure you have the latest AWS CLI version
 - The `s3vectors` commands use a separate namespace from regular S3
 
 ### Lambda Handler Errors (500 Internal Server Error)
+
 - Check CloudWatch logs: `aws logs tail /aws/lambda/alex-ingest`
 - Verify environment variables are set correctly (SAGEMAKER_ENDPOINT, VECTOR_BUCKET)
 - Ensure Lambda IAM role has `s3vectors:PutVectors` permission
@@ -212,6 +226,7 @@ graph LR
 ## What's Next?
 
 Congratulations! You now have a cost-effective vector storage solution. The infrastructure includes:
+
 - ✅ S3 bucket with vector capabilities
 - ✅ Lambda function for ingesting documents with embeddings
 - ✅ API Gateway with secure API key authentication

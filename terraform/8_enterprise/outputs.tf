@@ -36,9 +36,7 @@ output "setup_instructions" {
     Dashboard Features:
 
     AI Model Usage Dashboard:
-    - Bedrock model invocations and errors
-    - Token usage (input/output) tracking
-    - Model response latency metrics
+    - Alex agent Lambda invocations and errors
     - SageMaker endpoint invocations
     - SageMaker model latency
     - Endpoint resource utilization (CPU/Memory)

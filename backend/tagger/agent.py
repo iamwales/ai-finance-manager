@@ -3,13 +3,14 @@ InstrumentTagger Agent - Classifies financial instruments using OpenAI Agents SD
 """
 
 import os
+import sys
+from pathlib import Path
 from typing import List
 import logging
 from decimal import Decimal
 
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 from agents import Agent, Runner, trace
-from agents.extensions.models.litellm_model import LitellmModel
 from dotenv import load_dotenv
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 from litellm.exceptions import RateLimitError
@@ -17,16 +18,17 @@ from litellm.exceptions import RateLimitError
 from src.schemas import InstrumentCreate
 from templates import TAGGER_INSTRUCTIONS, CLASSIFICATION_PROMPT
 
+_agent_root = Path(__file__).resolve().parent
+_backend = _agent_root.parent
+if not (_agent_root / "litellm_openrouter.py").exists() and (_backend / "litellm_openrouter.py").exists():
+    sys.path.insert(0, str(_backend))
+from litellm_openrouter import create_litellm_model
+
 # Load environment variables (dotenv automatically searches up the tree)
 load_dotenv(override=True)
 
 # Configure logging
 logger = logging.getLogger(__name__)
-
-# Get configuration
-BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-3-7-sonnet-20250219-v1:0")
-BEDROCK_REGION = os.getenv("BEDROCK_REGION", "us-west-2")
-
 
 class AllocationBreakdown(BaseModel):
     """Allocation percentages that must sum to 100"""
@@ -171,14 +173,7 @@ async def classify_instrument(
         Complete classification with allocations
     """
     try:
-        # Initialize the model
-        model_id = BEDROCK_MODEL_ID
-
-        # Set region for LiteLLM Bedrock calls
-        bedrock_region = os.getenv("BEDROCK_REGION", "us-west-2")
-        os.environ["AWS_REGION_NAME"] = bedrock_region
-
-        model = LitellmModel(model=f"bedrock/{model_id}")
+        model = create_litellm_model()
 
         # Create the classification task
         task = CLASSIFICATION_PROMPT.format(
